@@ -1,11 +1,22 @@
 // Página raíz: reparte caminos según la sesión.
-// Con sesión → panel; sin sesión → login.
+//
+// Cache Components (Next 16.5): la sesión (`cookies()`) es dato de
+// runtime → la lectura y el redirect viven dentro de <Suspense>.
 
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 
-export default async function Inicio() {
+export default function Inicio() {
+  return (
+    <Suspense fallback={null}>
+      <Repartidor />
+    </Suspense>
+  );
+}
+
+async function Repartidor() {
   const cookieStore = await cookies();
   const cliente = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
@@ -25,5 +36,5 @@ export default async function Inicio() {
   );
 
   const { data: datos } = await cliente.auth.getUser();
-  redirect(datos.user ? "/solicitudes" : "/login");
+  return redirect(datos.user ? "/solicitudes" : "/login");
 }

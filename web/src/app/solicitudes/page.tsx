@@ -1,4 +1,10 @@
-// Página del panel administrativo (server).
+// Página del panel administrativo.
+//
+// Cache Components (Next 16.5): TODO lo que toca `cookies()` / sesión
+// vive detrás del boundary <Suspense> — la shell estática prerendera y
+// el panel autenticado streamea (guía oficial "Authentication with
+// Cache Components").
+//
 // Gate de seguridad en dos pasos: sesión válida + rol administrador.
 // El proxy ya redirige sin sesión; acá verificamos de nuevo el rol
 // (defensa en profundidad: proxy → página → service → RLS).
@@ -7,6 +13,7 @@
 // MISMO service que expone la API REST (el backend), y las
 // interacciones del panel (filtro, actualizar estado) van por la API.
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -19,7 +26,15 @@ export const metadata: Metadata = {
   title: "Solicitudes",
 };
 
-export default async function PaginaSolicitudes() {
+export default function PaginaSolicitudes() {
+  return (
+    <Suspense fallback={<p>Cargando…</p>}>
+      <PanelAutenticado />
+    </Suspense>
+  );
+}
+
+async function PanelAutenticado() {
   const cookieStore = await cookies();
   const cliente = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",

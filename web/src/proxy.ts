@@ -36,6 +36,13 @@ export async function proxy(request: NextRequest) {
   // Las rutas de la API responden con sus propios códigos (401 etc.);
   // no las redirigimos, solo les dejamos la sesión refrescada.
   if (!ruta.startsWith("/api")) {
+    // Raíz: reparto inmediato según sesión (sin shell ni flash).
+    if (ruta === "/") {
+      return NextResponse.redirect(
+        new URL(datos.user ? "/solicitudes" : "/login", request.url),
+      );
+    }
+
     // Panel protegido: sin sesión → login.
     if (!datos.user && ruta.startsWith("/solicitudes")) {
       return NextResponse.redirect(new URL("/login", request.url));
