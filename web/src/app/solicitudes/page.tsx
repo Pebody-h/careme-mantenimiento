@@ -15,6 +15,7 @@
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
@@ -35,6 +36,12 @@ export default function PaginaSolicitudes() {
 }
 
 async function PanelAutenticado() {
+  // Marca explícita de I/O request-time (Cache Components + Partial
+  // Prefetching): con cookies() resolviendo en runtime, el código que
+  // sigue (cliente Supabase, sesiones, consultas) lee tiempo/valores
+  // inestables y debe quedar fuera de todo prerender (doc: functions/io).
+  await io();
+
   const cookieStore = await cookies();
   const cliente = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
