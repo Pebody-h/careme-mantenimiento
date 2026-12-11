@@ -1,7 +1,3 @@
-// DTO de la API: la forma pública y estable de una solicitud.
-// El mapper fila BD → DTO garantiza que nunca exponemos filas crudas
-// de PostgREST ni columnas de más.
-
 import type { EstadoSolicitud, SolicitudFila, TipoServicio } from "./tipos";
 
 export interface SolicitudDTO {

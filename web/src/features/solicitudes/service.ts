@@ -1,14 +1,3 @@
-// Service Layer: el cerebro de negocio del módulo. Aquí viven TODAS
-// las reglas del enunciado, independientes de las interfaces:
-//   * Solo residentes registran solicitudes.
-//   * Residente consulta únicamente SUS solicitudes.
-//   * Solo administradores actualizan estado.
-//   * Toda solicitud nace Pendiente y transita Pendiente → En proceso
-//     → Finalizada (terminal) según la máquina de estados.
-//
-// El repository se inyecta (Dependency Inversion): el service nunca
-// importa supabase-js, así que las pruebas lo corren con un mock.
-
 import { aDTO, type SolicitudDTO } from "./dto";
 import { error, type Resultado } from "./errores";
 import type { SolicitudRepository } from "./repository";
@@ -41,7 +30,6 @@ export function crearServicioSolicitudes({
 }: {
   repositorio: SolicitudRepository;
 }) {
-  /** Carga el perfil del usuario autenticado (rol, apartamento). */
   async function cargarPerfil(
     usuario: UsuarioAutenticado,
   ): Promise<Resultado<Perfil>> {
@@ -55,7 +43,6 @@ export function crearServicioSolicitudes({
     return { ok: true, valor: perfil };
   }
 
-  /** POST /api/solicitudes — el backend asigna identidad, estado inicial y fechas. */
   async function registrarSolicitud(
     usuario: UsuarioAutenticado,
     entrada: EntradaRegistro,
@@ -98,7 +85,6 @@ export function crearServicioSolicitudes({
     return { ok: true, valor: aDTO(fila) };
   }
 
-  /** GET /api/solicitudes — alcance según rol: propio (residente) o todo (admin). */
   async function listarSolicitudes(
     usuario: UsuarioAutenticado,
     estado?: EstadoSolicitud,
@@ -115,7 +101,6 @@ export function crearServicioSolicitudes({
     return { ok: true, valor: filas.map(aDTO) };
   }
 
-  /** GET /api/solicitudes/:id — 404 si no existe o es ajena al residente. */
   async function obtenerSolicitud(
     usuario: UsuarioAutenticado,
     id: string,
@@ -128,15 +113,12 @@ export function crearServicioSolicitudes({
     if (!fila) {
       return error("SOLICITUD_NO_ENCONTRADA", NO_ENCONTRADA);
     }
-    // Defensa en profundidad: la RLS ya oculta filas ajenas al
-    // residente; esta verificación explícita no depende de ella.
     if (perfil.rol === "residente" && fila.residente_id !== usuario.id) {
       return error("SOLICITUD_NO_ENCONTRADA", NO_ENCONTRADA);
     }
     return { ok: true, valor: aDTO(fila) };
   }
 
-  /** PATCH /api/solicitudes/:id/estado — solo admin + máquina de estados. */
   async function actualizarEstado(
     usuario: UsuarioAutenticado,
     id: string,
@@ -181,7 +163,6 @@ export function crearServicioSolicitudes({
       nuevoEstado,
     );
     if (!actualizada) {
-      // Otro administrador la movió primero: re-leemos para dar el motivo.
       const fresca = await repositorio.obtenerSolicitud(id);
       if (!fresca) {
         return error("SOLICITUD_NO_ENCONTRADA", "La solicitud no existe.");

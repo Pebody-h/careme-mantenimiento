@@ -1,7 +1,3 @@
-// Panel de gestión de solicitudes (cliente). Consulta la API REST
-// (mismo contrato que consume la app móvil) y deriva las acciones de
-// la máquina de estados del backend.
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -60,7 +56,6 @@ export function PanelSolicitudes({ nombreAdmin, iniciales }: PropsPanel) {
     }
   }
 
-  /** Reconsulta con el filtro activo. Silenciosa para el polling. */
   const refrescar = useCallback(
     async (silencioso = false) => {
       try {
@@ -83,7 +78,6 @@ export function PanelSolicitudes({ nombreAdmin, iniciales }: PropsPanel) {
     [filtro, router],
   );
 
-  // Polling discreto: solo cada 20 s y solo con la pestaña visible.
   useEffect(() => {
     const intervalo = window.setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -120,8 +114,6 @@ export function PanelSolicitudes({ nombreAdmin, iniciales }: PropsPanel) {
         );
         return;
       }
-      // Actualización local: si la fila ya no pertenece al filtro
-      // activo, sale de la vista; si pertenece, se reemplaza.
       setSolicitudes((previas) => {
         if (filtro !== "Todas" && (datos as SolicitudDTO).estado !== filtro) {
           return previas.filter((solicitud) => solicitud.id !== id);

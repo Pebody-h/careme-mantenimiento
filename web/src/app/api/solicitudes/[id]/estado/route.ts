@@ -1,8 +1,3 @@
-// API REST — /api/solicitudes/:id/estado
-//   PATCH → actualiza el estado de una solicitud.
-//           Solo administradores; valida la transición con la máquina
-//           de estados (Pendiente → En proceso → Finalizada, terminal).
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -11,10 +6,6 @@ import { crearServicioSolicitudes } from "@/features/solicitudes/service";
 import { esUuid, manejarRespuesta, respuestaError } from "@/lib/http";
 import { obtenerContextoAuth } from "@/lib/supabase/contexto-auth";
 
-// Validación de FORMA únicamente: cualquier string no vacío pasa el
-// esquema. La semántica (estado válido / transición permitida) la
-// evalúa el service y responde 422, según el contrato HTTP del
-// proyecto: 400 = forma, 422 = regla de negocio del estado.
 const esquemaCambioEstado = z.object({
   estado: z.string().min(1, "El campo estado es obligatorio."),
 });

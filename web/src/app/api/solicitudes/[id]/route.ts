@@ -1,7 +1,3 @@
-// API REST — /api/solicitudes/:id
-//   GET → consulta una solicitud específica.
-//        404 si no existe o si el residente consulta una ajena.
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { crearRepositorioSupabase } from "@/features/solicitudes/repository";
@@ -20,8 +16,6 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  // Un id malformado no puede existir: 404 directo (evita el error
-  // de PostgREST con uuid inválidos).
   if (!esUuid(id)) {
     return respuestaError("SOLICITUD_NO_ENCONTRADA", "La solicitud no existe.");
   }

@@ -1,6 +1,3 @@
-// Pruebas de la máquina de estados: la regla central del dominio.
-//   Pendiente → En proceso → Finalizada (terminal e inmutable)
-
 import { describe, expect, it } from "vitest";
 import {
   esEstadoValido,
@@ -39,8 +36,8 @@ describe("máquina de estados de solicitudes", () => {
     expect(esEstadoValido("Pendiente")).toBe(true);
     expect(esEstadoValido("En proceso")).toBe(true);
     expect(esEstadoValido("Finalizada")).toBe(true);
-    expect(esEstadoValido("pendiente")).toBe(false); // sensible a mayúsculas
-    expect(esEstadoValido("Cancelada")).toBe(false); // fuera del enum
+    expect(esEstadoValido("pendiente")).toBe(false);
+    expect(esEstadoValido("Cancelada")).toBe(false);
     expect(esEstadoValido("")).toBe(false);
   });
 });

@@ -1,7 +1,3 @@
-// Formulario de acceso al panel administrativo (cliente).
-// Supabase Auth → verificación de rol → solo administradores entran;
-// una cuenta sin rol se cierra sesión con aviso claro.
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -20,8 +16,6 @@ export function FormularioLogin({ sinRol }: { sinRol: boolean }) {
   );
   const [cargando, setCargando] = useState(false);
 
-  // Llegamos desde el panel con una sesión sin rol admin:
-  // la cerramos para que el formulario quede limpio.
   useEffect(() => {
     if (sinRol) {
       crearClienteBrowser().auth.signOut();
@@ -44,7 +38,6 @@ export function FormularioLogin({ sinRol }: { sinRol: boolean }) {
         return;
       }
 
-      // Verificación de rol: SOLO administradores entran al panel.
       const { data: perfil } = await cliente
         .from("perfiles")
         .select("rol")

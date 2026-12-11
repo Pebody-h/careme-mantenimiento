@@ -1,13 +1,7 @@
-// Cliente HTTP de la app móvil hacia NUESTRA API REST (Next.js).
-// Autenticación por token Bearer: la API valida el JWT con Supabase
-// y consulta la base de datos con la identidad del usuario → RLS
-// aplica siempre (mismo contrato que consume el panel web).
-
 import type { Session } from "@supabase/supabase-js";
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "";
 
-/** Mismo DTO que devuelve la API (contracto compartido). */
 export interface SolicitudDTO {
   id: string;
   residente_nombre: string | null;

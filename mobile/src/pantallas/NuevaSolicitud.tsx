@@ -1,7 +1,3 @@
-// Registro de solicitud: nombre y apartamento precargados del perfil,
-// tipo de servicio en lista desplegable, descripción obligatoria,
-// validación previa al envío y alertas de éxito/error (POST /api/solicitudes).
-
 import { useEffect, useState } from "react";
 import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -29,7 +25,6 @@ export function PantallaNuevaSolicitud({ navigation }: Props) {
   const [selectorVisible, setSelectorVisible] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
-  // Perfil precargado: nombre y apartamento del residente autenticado.
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) return;
@@ -45,7 +40,6 @@ export function PantallaNuevaSolicitud({ navigation }: Props) {
   }, []);
 
   async function manejarEnvio() {
-    // Validación previa al envío.
     if (!perfil) {
       Alert.alert("Perfil no disponible", "No fue posible cargar tu perfil.");
       return;
@@ -149,7 +143,6 @@ export function PantallaNuevaSolicitud({ navigation }: Props) {
         </Text>
       </Pressable>
 
-      {/* Lista desplegable de tipos de servicio (Modal de RN puro). */}
       <Modal
         transparent
         visible={selectorVisible}

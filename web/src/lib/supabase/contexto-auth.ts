@@ -1,9 +1,3 @@
-// Autenticación de la API: dos vías de entrada, una sola salida.
-//   1. Cookies de sesión (@supabase/ssr) → plataforma web.
-//   2. Authorization: Bearer <jwt> → app móvil.
-// En ambos casos el cliente opera con la identidad del usuario → la
-// RLS aplica en cada consulta.
-
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -12,7 +6,6 @@ const URL_SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const LLAVE_PUBLICA = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 export interface ContextoAuth {
-  /** Cliente Supabase con la identidad del usuario (RLS activa). */
   cliente: SupabaseClient;
   usuario: {
     id: string;
@@ -20,7 +13,6 @@ export interface ContextoAuth {
   };
 }
 
-/** Cliente con sesión leída de las cookies de la petición (web). */
 async function crearClienteConCookies(): Promise<SupabaseClient> {
   const cookieStore = await cookies();
   return createServerClient(URL_SUPABASE, LLAVE_PUBLICA, {
@@ -30,18 +22,12 @@ async function crearClienteConCookies(): Promise<SupabaseClient> {
         try {
           lista.forEach(({ name, value }) => cookieStore.set(name, value));
         } catch {
-          // Server Components no pueden escribir cookies; el proxy
-          // ya refresca la sesión.
         }
       },
     },
   });
 }
 
-/**
- * Cliente a partir del access token del móvil: el JWT del usuario viaja
- * en Authorization → PostgREST lo usa como contexto y la RLS aplica.
- */
 function crearClienteDesdeToken(token: string): SupabaseClient {
   return createClient(URL_SUPABASE, LLAVE_PUBLICA, {
     global: { headers: { Authorization: `Bearer ${token}` } },
@@ -49,14 +35,9 @@ function crearClienteDesdeToken(token: string): SupabaseClient {
   });
 }
 
-/**
- * Resuelve el usuario autenticado de una petición, o null si no lo hay.
- * Consulta primero la sesión en cookies y luego el Bearer token.
- */
 export async function obtenerContextoAuth(
   request: Request,
 ): Promise<ContextoAuth | null> {
-  // 1) Sesión en cookies (plataforma web).
   const clienteCookies = await crearClienteConCookies();
   const { data: datosSesion } = await clienteCookies.auth.getUser();
   if (datosSesion.user) {
@@ -69,7 +50,6 @@ export async function obtenerContextoAuth(
     };
   }
 
-  // 2) Token Bearer (app móvil).
   const encabezado = request.headers.get("authorization");
   if (!encabezado?.startsWith("Bearer ")) return null;
   const token = encabezado.slice("Bearer ".length).trim();

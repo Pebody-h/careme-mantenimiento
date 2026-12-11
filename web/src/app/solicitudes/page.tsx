@@ -1,9 +1,3 @@
-// Página del panel administrativo. Gate: sesión válida + rol
-// administrador; el listado inicial sale del mismo service que expone
-// la API, y las interacciones del panel van por la API REST.
-// Cache Components: TODO lo que toca cookies()/sesión streamea dentro
-// de <Suspense>, precedido de `await io()` (Partial Prefetching).
-
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { io } from "next/cache";
@@ -27,9 +21,6 @@ export default function PaginaSolicitudes() {
 }
 
 async function PanelAutenticado() {
-  // Con Partial Prefetching, cookies() puede resolver durante el
-  // prerender runtime: io() excluye del prerender todo lo que sigue
-  // (cliente Supabase, sesión, consultas).
   await io();
 
   const cookieStore = await cookies();
@@ -43,8 +34,6 @@ async function PanelAutenticado() {
           try {
             lista.forEach(({ name, value }) => cookieStore.set(name, value));
           } catch {
-            // Server Components no pueden escribir cookies; el proxy
-            // ya refrescó la sesión.
           }
         },
       },
@@ -58,7 +47,6 @@ async function PanelAutenticado() {
 
   const usuario = { id: datos.user.id, email: datos.user.email ?? null };
 
-  // El service consulta con la identidad del usuario → RLS aplica.
   const servicio = crearServicioSolicitudes({
     repositorio: crearRepositorioSupabase(cliente),
   });
@@ -73,7 +61,6 @@ async function PanelAutenticado() {
     .eq("id", datos.user.id)
     .single();
 
-  // Sesión válida pero sin rol de administrador → login con aviso.
   if (perfil?.rol !== "administrador") {
     redirect("/login?sinRol=1");
   }

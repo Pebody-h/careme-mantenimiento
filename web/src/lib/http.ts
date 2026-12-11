@@ -1,7 +1,3 @@
-// Utilidades HTTP de la API: una sola forma de responder en todos
-// los endpoints. Éxitos → DTO directo; errores → { error: { codigo,
-// mensaje, detalles? } } con el código HTTP correspondiente.
-
 import { NextResponse } from "next/server";
 import type { CodigoError, ErrorNegocio, Resultado } from "@/features/solicitudes/errores";
 
@@ -15,11 +11,9 @@ const ESTADO_HTTP_POR_CODIGO: Record<CodigoError, number> = {
   ERROR_INESPERADO: 500,
 };
 
-/** Formato UUID v4 genérico: los id de las solicitudes son uuid. */
 const ES_UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** ¿El valor tiene forma de UUID? (un id malformado no puede existir → 404) */
 export function esUuid(valor: string): boolean {
   return ES_UUID.test(valor);
 }
@@ -40,11 +34,6 @@ export function respuestaError(
   });
 }
 
-/**
- * Envoltorio uniforme de las operaciones de los endpoints:
- * traduce Resultado del service a JSON y captura cualquier excepción
- * como 500 (errores inesperados durante el procesamiento).
- */
 export async function manejarRespuesta<T>(
   operacion: () => Promise<Resultado<T>>,
   exito: (valor: T) => NextResponse,

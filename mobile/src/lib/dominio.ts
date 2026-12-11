@@ -1,6 +1,3 @@
-// Literales de dominio compartidos con la base de datos (CON tildes,
-// tal cual los CHECK en SQL) + utilidades de presentación móvil.
-
 export const TIPOS_SERVICIO = [
   "Plomería",
   "Electricidad",
@@ -15,7 +12,6 @@ export const COLORES_ESTADO: Record<string, { fondo: string; texto: string }> =
     Finalizada: { fondo: "#dcfce7", texto: "#166534" },
   };
 
-/** dd/mm/aaaa hh:mm — sin depender de Intl (Hermes). */
 export function formatearFecha(iso: string): string {
   const fecha = new Date(iso);
   const parte = (valor: number) => String(valor).padStart(2, "0");

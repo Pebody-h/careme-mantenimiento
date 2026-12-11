@@ -1,7 +1,3 @@
-// Inicio de sesión del residente: credenciales incorrectas y cuentas
-// sin rol residente (administradores) se rechazan con mensaje claro.
-// El ingreso se confirma con alIngresar() SOLO después de validar rol.
-
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -44,7 +40,6 @@ export function PantallaLogin({ alIngresar }: { alIngresar: () => void }) {
         return;
       }
 
-      // Verificación de rol: SOLO residentes usan la app móvil.
       const { data: perfil } = await supabase
         .from("perfiles")
         .select("rol")
@@ -56,7 +51,6 @@ export function PantallaLogin({ alIngresar }: { alIngresar: () => void }) {
         setError(MENSAJE_SOLO_RESIDENTES);
         return;
       }
-      // Residente verificado → App.tsx cambia el stack.
       alIngresar();
     } finally {
       setCargando(false);

@@ -1,6 +1,3 @@
-// Página raíz: reparte caminos según la sesión (runtime data dentro
-// de <Suspense> + io(), según Cache Components).
-
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
@@ -16,8 +13,6 @@ export default function Inicio() {
 }
 
 async function Repartidor() {
-  // io(): el cliente Supabase que sigue lee valores inestables →
-  // queda fuera de todo prerender.
   await io();
 
   const cookieStore = await cookies();
@@ -31,7 +26,6 @@ async function Repartidor() {
           try {
             lista.forEach(({ name, value }) => cookieStore.set(name, value));
           } catch {
-            // Ver proxy.ts: el refresh de sesión vive allí.
           }
         },
       },

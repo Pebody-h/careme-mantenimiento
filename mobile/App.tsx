@@ -1,8 +1,3 @@
-// App CareMe (residente). Sesión persistida en AsyncStorage y stack:
-// Login / MisSolicitudes / NuevaSolicitud. El ingreso lo confirma el
-// login SOLO después de validar el rol (App ignora SIGNED_IN para que
-// el admin rechazado nunca vea la app).
-
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
@@ -26,15 +21,11 @@ export default function App() {
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    // Sesión persistida (AsyncStorage): si existe, entra directo.
     supabase.auth.getSession().then(({ data }) => {
       setSesion(data.session);
       setCargando(false);
     });
 
-    // SIGNED_IN lo maneja el login (verifica rol primero); el resto de
-    // eventos (SIGNED_OUT, TOKEN_REFRESHED, INITIAL_SESSION) sí
-    // actualiza la app entera.
     const { data: suscripcion } = supabase.auth.onAuthStateChange(
       (evento, nuevaSesion) => {
         if (evento === "SIGNED_IN") return;
@@ -44,7 +35,6 @@ export default function App() {
     return () => suscripcion.subscription.unsubscribe();
   }, []);
 
-  /** Confirma el ingreso después de que el login validó el rol. */
   async function confirmarIngreso() {
     const { data } = await supabase.auth.getSession();
     setSesion(data.session);

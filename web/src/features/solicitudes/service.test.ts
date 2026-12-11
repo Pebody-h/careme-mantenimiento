@@ -1,7 +1,3 @@
-// Pruebas del service con repository mockeado (sin base de datos):
-// roles, propiedad, transiciones y validaciones de negocio.
-// El mock replica la guarda de concurrencia del repository real.
-
 import { describe, expect, it } from "vitest";
 import type { SolicitudRepository } from "./repository";
 import { crearServicioSolicitudes } from "./service";
@@ -35,7 +31,6 @@ const PERFIL_ADMIN: Perfil = {
   rol: "administrador",
 };
 
-/** Implementación en memoria del contrato del repository. */
 function crearRepositorioMock() {
   const perfiles = new Map<string, Perfil>([
     [RESIDENTE.id, PERFIL_RESIDENTE],
@@ -99,8 +94,6 @@ function crearRepositorioMock() {
       return nueva;
     },
 
-    // Guarda de concurrencia como en el repository real: solo
-    // actualiza si la fila sigue en estadoActual.
     async actualizarEstado(id, estadoActual, nuevoEstado) {
       const actual = solicitudes.get(id);
       if (!actual || actual.estado !== estadoActual) return null;
@@ -113,7 +106,6 @@ function crearRepositorioMock() {
   return { repositorio, perfiles, solicitudes, fila };
 }
 
-/** Service fresco con datos sembrados: una solicitud por estado. */
 function crearEscenario() {
   const { repositorio, solicitudes, fila } = crearRepositorioMock();
   solicitudes.set("aaaa0000-0000-0000-0000-000000000001", fila("aaaa0000-0000-0000-0000-000000000001", "Pendiente"));
@@ -290,7 +282,6 @@ describe("actualizarEstado (roles y máquina de estados)", () => {
   it("concurrencia: otro admin movió la fila primero → TRANSICION_INVALIDA", async () => {
     const { servicio, solicitudes } = crearEscenario();
     const id = "aaaa0000-0000-0000-0000-000000000002";
-    // La fila ya no está en el estado que el admin leyó.
     solicitudes.get(id)!.estado = "Finalizada";
     const resultado = await servicio.actualizarEstado(ADMIN, id, {
       nuevo_estado: "Finalizada",

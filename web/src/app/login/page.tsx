@@ -1,7 +1,3 @@
-// Página de inicio de sesión. `searchParams` es dato de runtime:
-// su lectura vive dentro de <Suspense> (Cache Components) y el
-// formulario streamea.
-
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { FormularioLogin } from "@/components/formulario-login";

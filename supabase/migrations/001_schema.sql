@@ -1,13 +1,3 @@
--- =============================================================
--- CareMe — 001_schema.sql
--- Estructura de datos: perfiles + solicitudes + triggers
--- Ejecutar en Supabase → SQL Editor (primer script, una sola vez)
--- =============================================================
-
--- -------------------------------------------------------------
--- 1) Tabla perfiles: extiende auth.users con los datos de la app
---    (nombre, apartamento y rol de acceso)
--- -------------------------------------------------------------
 create table public.perfiles (
   id          uuid primary key references auth.users (id) on delete cascade,
   nombre      text not null,
@@ -18,10 +8,6 @@ create table public.perfiles (
 
 comment on table public.perfiles is 'Perfil de usuario: datos de la app ligados a auth.users';
 
--- -------------------------------------------------------------
--- 2) Tabla solicitudes: núcleo del módulo de mantenimiento
---    Columnas exigidas por la prueba técnica (sección 7.1)
--- -------------------------------------------------------------
 create table public.solicitudes (
   id                  uuid primary key default gen_random_uuid(),
   residente_id        uuid not null references public.perfiles (id) on delete cascade,
@@ -43,11 +29,6 @@ comment on table public.solicitudes is 'Solicitudes de mantenimiento del edifici
 create index solicitudes_estado_idx    on public.solicitudes (estado);
 create index solicitudes_residente_idx on public.solicitudes (residente_id);
 
--- -------------------------------------------------------------
--- 3) Trigger: crear el perfil automáticamente al registrar un
---    usuario en Supabase Auth (rol por defecto 'residente',
---    mínimo privilegio; el seed asigna el rol del administrador)
--- -------------------------------------------------------------
 create function public.al_crear_usuario()
 returns trigger
 language plpgsql
@@ -70,9 +51,6 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.al_crear_usuario();
 
--- -------------------------------------------------------------
--- 4) Trigger: mantener fecha_actualizacion al modificar filas
--- -------------------------------------------------------------
 create function public.al_actualizar_solicitud()
 returns trigger
 language plpgsql

@@ -1,8 +1,3 @@
-// API REST — /api/solicitudes
-//   POST → registra una nueva solicitud (residente autenticado)
-//   GET  → lista solicitudes según el rol del usuario autenticado
-//          (query opcional: ?estado=Pendiente|En proceso|Finalizada)
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -15,9 +10,6 @@ import {
 } from "@/features/solicitudes/tipos";
 import { manejarRespuesta, respuestaError } from "@/lib/http";
 import { obtenerContextoAuth } from "@/lib/supabase/contexto-auth";
-
-// Zod valida forma y tipos de la entrada; las reglas de negocio
-// (roles, transiciones) viven en el service.
 
 const esquemaRegistro = z.object({
   tipo_servicio: z.enum(TIPOS_SERVICIO),

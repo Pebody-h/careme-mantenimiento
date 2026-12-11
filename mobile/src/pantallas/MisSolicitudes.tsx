@@ -1,7 +1,3 @@
-// "Mis solicitudes": GET /api/solicitudes con token Bearer (la API
-// devuelve solo las del residente). Pull-to-refresh + botón Refrescar
-// + recarga al volver de crear una solicitud.
-
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -52,15 +48,12 @@ export function PantallaMisSolicitudes({ navigation }: Props) {
     setSolicitudes(respuesta.datos ?? []);
   }, []);
 
-  // Recarga al enfocar la pantalla (vuelve de crear una solicitud
-  // y muestra el cambio hecho desde el panel web).
   useFocusEffect(
     useCallback(() => {
       cargar();
     }, [cargar]),
   );
 
-  // Botones de la cabecera: salir + refrescar manual.
   useEffect(() => {
     navigation.setOptions({
       headerLeft: () => (

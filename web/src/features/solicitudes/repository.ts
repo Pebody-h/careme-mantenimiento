@@ -1,10 +1,3 @@
-// Repository Pattern: ÚNICA capa que habla con Supabase/PostgREST.
-// La interfaz SolicitudRepository permite un mock en las pruebas del
-// service (transiciones válidas/inválidas) sin base de datos real.
-//
-// El cliente recibido SIEMPRE opera con la identidad del usuario
-// (cookies de sesión o Bearer token) → la RLS aplica en todo momento.
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   EstadoSolicitud,
@@ -13,7 +6,6 @@ import type {
   SolicitudFila,
 } from "./tipos";
 
-/** SELECT estándar: la solicitud + el nombre del residente (join). */
 const SELECT_SOLICITUD = "*, perfiles(nombre)";
 
 export interface SolicitudRepository {
@@ -34,11 +26,6 @@ export interface SolicitudRepository {
     descripcion: string;
   }): Promise<SolicitudFila>;
 
-  /**
-   * Actualiza el estado SOLO si la fila sigue en estadoActual
-   * (guarda de concurrencia: dos administradores simultáneos).
-   * Devuelve null si ninguna fila coincidió.
-   */
   actualizarEstado(
     id: string,
     estadoActual: EstadoSolicitud,
@@ -63,8 +50,6 @@ export function crearRepositorioSupabase(
     async listarSolicitudes({ rol, usuarioId, estado }) {
       let consulta = cliente.from("solicitudes").select(SELECT_SOLICITUD);
 
-      // Defensa en profundidad: la RLS ya limita al residente a sus
-      // propias filas; este filtro explícito no depende de ella.
       if (rol === "residente") {
         consulta = consulta.eq("residente_id", usuarioId);
       }
@@ -97,8 +82,6 @@ export function crearRepositorioSupabase(
           apartamento,
           tipo_servicio: tipoServicio,
           descripcion,
-          // Regla de negocio: toda solicitud nace Pendiente.
-          // (La política RLS de INSERT también lo exige en la capa de datos.)
           estado: "Pendiente",
         })
         .select(SELECT_SOLICITUD)
@@ -112,7 +95,6 @@ export function crearRepositorioSupabase(
         .from("solicitudes")
         .update({ estado: nuevoEstado })
         .eq("id", id)
-        // Guarda de concurrencia: solo si sigue en el estado leído.
         .eq("estado", estadoActual)
         .select(SELECT_SOLICITUD)
         .maybeSingle();
