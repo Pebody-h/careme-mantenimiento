@@ -1,9 +1,6 @@
-// Pantalla "Mis solicitudes".
-// - Listado obtenido desde GET /api/solicitudes (con token Bearer:
-//   la API devuelve SOLO las del residente autenticado).
-// - Actualización manual: pull-to-refresh + botón "Refrescar" en la
-//   cabecera (y recarga automática al volver de crear una solicitud).
-// - Muestra tipo de servicio, descripción, fecha de creación y estado.
+// "Mis solicitudes": GET /api/solicitudes con token Bearer (la API
+// devuelve solo las del residente). Pull-to-refresh + botón Refrescar
+// + recarga al volver de crear una solicitud.
 
 import { useCallback, useEffect, useState } from "react";
 import {

@@ -1,17 +1,8 @@
-// Página del panel administrativo.
-//
-// Cache Components (Next 16.5): TODO lo que toca `cookies()` / sesión
-// vive detrás del boundary <Suspense> — la shell estática prerendera y
-// el panel autenticado streamea (guía oficial "Authentication with
-// Cache Components").
-//
-// Gate de seguridad en dos pasos: sesión válida + rol administrador.
-// El proxy ya redirige sin sesión; acá verificamos de nuevo el rol
-// (defensa en profundidad: proxy → página → service → RLS).
-//
-// El primer render del panel llega con datos: esta página usa el
-// MISMO service que expone la API REST (el backend), y las
-// interacciones del panel (filtro, actualizar estado) van por la API.
+// Página del panel administrativo. Gate: sesión válida + rol
+// administrador; el listado inicial sale del mismo service que expone
+// la API, y las interacciones del panel van por la API REST.
+// Cache Components: TODO lo que toca cookies()/sesión streamea dentro
+// de <Suspense>, precedido de `await io()` (Partial Prefetching).
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -36,10 +27,9 @@ export default function PaginaSolicitudes() {
 }
 
 async function PanelAutenticado() {
-  // Marca explícita de I/O request-time (Cache Components + Partial
-  // Prefetching): con cookies() resolviendo en runtime, el código que
-  // sigue (cliente Supabase, sesiones, consultas) lee tiempo/valores
-  // inestables y debe quedar fuera de todo prerender (doc: functions/io).
+  // Con Partial Prefetching, cookies() puede resolver durante el
+  // prerender runtime: io() excluye del prerender todo lo que sigue
+  // (cliente Supabase, sesión, consultas).
   await io();
 
   const cookieStore = await cookies();
@@ -53,8 +43,8 @@ async function PanelAutenticado() {
           try {
             lista.forEach(({ name, value }) => cookieStore.set(name, value));
           } catch {
-            // En Server Components no se pueden escribir cookies:
-            // el proxy ya refrescó la sesión. Tolerable aquí.
+            // Server Components no pueden escribir cookies; el proxy
+            // ya refrescó la sesión.
           }
         },
       },

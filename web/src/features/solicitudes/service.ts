@@ -55,7 +55,7 @@ export function crearServicioSolicitudes({
     return { ok: true, valor: perfil };
   }
 
-  /** POST /api/solicitudes — el backend asigna todo lo que el PDF exige. */
+  /** POST /api/solicitudes — el backend asigna identidad, estado inicial y fechas. */
   async function registrarSolicitud(
     usuario: UsuarioAutenticado,
     entrada: EntradaRegistro,

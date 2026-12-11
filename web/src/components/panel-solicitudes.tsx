@@ -1,19 +1,10 @@
-// Panel de gestión de solicitudes (cliente).
-//
-// Recibe el listado inicial desde el Server Component (que usa el
-// mismo service del backend). Todas las interacciones —filtro y
-// actualización de estado— van por NUESTRA API REST (el mismo
-// contrato que consume la app móvil):
-//   GET    /api/solicitudes?estado=…
-//   PATCH  /api/solicitudes/:id/estado
-// Las acciones se derivan de la MISMA máquina de estados del backend.
-//
-// Nota de patrón: los fetch viven en manejadores de eventos, nunca
-// en effects (regla react-hooks/set-state-in-effect).
+// Panel de gestión de solicitudes (cliente). Consulta la API REST
+// (mismo contrato que consume la app móvil) y deriva las acciones de
+// la máquina de estados del backend.
 
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SolicitudDTO } from "@/features/solicitudes/dto";
 import { transicionesDesde } from "@/features/solicitudes/state-machine";
@@ -47,6 +38,7 @@ export function PanelSolicitudes({ nombreAdmin, iniciales }: PropsPanel) {
   const [filtro, setFiltro] = useState<Filtro>("Todas");
   const [errorCarga, setErrorCarga] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [actualizando, setActualizando] = useState(false);
 
   async function aplicarFiltro(nuevo: Filtro) {
     setFiltro(nuevo);
@@ -66,6 +58,45 @@ export function PanelSolicitudes({ nombreAdmin, iniciales }: PropsPanel) {
     } catch {
       setErrorCarga(true);
     }
+  }
+
+  /** Reconsulta con el filtro activo. Silenciosa para el polling. */
+  const refrescar = useCallback(
+    async (silencioso = false) => {
+      try {
+        const url =
+          filtro === "Todas"
+            ? "/api/solicitudes"
+            : `/api/solicitudes?estado=${encodeURIComponent(filtro)}`;
+        const respuesta = await fetch(url);
+        if (respuesta.status === 401) {
+          router.push("/login");
+          return;
+        }
+        if (!respuesta.ok) throw new Error(String(respuesta.status));
+        setSolicitudes(await respuesta.json());
+        setErrorCarga(false);
+      } catch {
+        if (!silencioso) setErrorCarga(true);
+      }
+    },
+    [filtro, router],
+  );
+
+  // Polling discreto: solo cada 20 s y solo con la pestaña visible.
+  useEffect(() => {
+    const intervalo = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refrescar(true);
+      }
+    }, 20_000);
+    return () => window.clearInterval(intervalo);
+  }, [refrescar]);
+
+  async function actualizar() {
+    setActualizando(true);
+    await refrescar();
+    setActualizando(false);
   }
 
   async function actualizarEstado(id: string, nuevoEstado: EstadoSolicitud) {
@@ -138,6 +169,21 @@ export function PanelSolicitudes({ nombreAdmin, iniciales }: PropsPanel) {
             {opcion}
           </button>
         ))}
+        <button
+          type="button"
+          className={`${styles.filtro} ${styles.actualizar}`}
+          onClick={actualizar}
+          disabled={actualizando}
+        >
+          <span
+            className={
+              actualizando ? styles.iconoActualizando : styles.iconoActualizar
+            }
+          >
+            ↻
+          </span>
+          {actualizando ? "Actualizando…" : "Actualizar"}
+        </button>
       </nav>
 
       {errorAccion && (

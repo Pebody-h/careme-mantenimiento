@@ -1,7 +1,5 @@
-// Página raíz: reparte caminos según la sesión.
-//
-// Cache Components (Next 16.5): la sesión (`cookies()`) es dato de
-// runtime → la lectura y el redirect viven dentro de <Suspense>.
+// Página raíz: reparte caminos según la sesión (runtime data dentro
+// de <Suspense> + io(), según Cache Components).
 
 import { Suspense } from "react";
 import { io } from "next/cache";
@@ -18,8 +16,8 @@ export default function Inicio() {
 }
 
 async function Repartidor() {
-  // I/O request-time explícito: el cliente Supabase que sigue lee
-  // valores inestables → fuera del prerender (doc: functions/io).
+  // io(): el cliente Supabase que sigue lee valores inestables →
+  // queda fuera de todo prerender.
   await io();
 
   const cookieStore = await cookies();

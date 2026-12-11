@@ -1,10 +1,8 @@
 // Autenticación de la API: dos vías de entrada, una sola salida.
-//
 //   1. Cookies de sesión (@supabase/ssr) → plataforma web.
-//   2. Header Authorization: Bearer <jwt> → app móvil.
-//
-// En ambos casos el cliente devuelto opera con la identidad del
-// usuario autenticado → la RLS aplica en cada consulta.
+//   2. Authorization: Bearer <jwt> → app móvil.
+// En ambos casos el cliente opera con la identidad del usuario → la
+// RLS aplica en cada consulta.
 
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
@@ -32,8 +30,8 @@ async function crearClienteConCookies(): Promise<SupabaseClient> {
         try {
           lista.forEach(({ name, value }) => cookieStore.set(name, value));
         } catch {
-          // En Server Components no se pueden escribir cookies; el
-          // middleware de la plataforma las refresca. Tolerable aquí.
+          // Server Components no pueden escribir cookies; el proxy
+          // ya refresca la sesión.
         }
       },
     },

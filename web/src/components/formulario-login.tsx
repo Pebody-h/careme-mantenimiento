@@ -1,7 +1,6 @@
 // Formulario de acceso al panel administrativo (cliente).
-// Flujo: Supabase Auth → verificar rol de administrador → panel.
-// Si la cuenta no es administradora, se cierra la sesión y se
-// avisa: el enunciado exige verificar el rol, no solo la sesión.
+// Supabase Auth → verificación de rol → solo administradores entran;
+// una cuenta sin rol se cierra sesión con aviso claro.
 
 "use client";
 

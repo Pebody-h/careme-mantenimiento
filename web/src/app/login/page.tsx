@@ -1,9 +1,6 @@
-// Página de inicio de sesión.
-//
-// Cache Components (Next 16.5): `searchParams` es dato de runtime, así
-// que su lectura vive DENTRO del boundary <Suspense>. La shell estática
-// prerendera y el formulario streamea — patrón de la guía oficial
-// "Authentication with Cache Components".
+// Página de inicio de sesión. `searchParams` es dato de runtime:
+// su lectura vive dentro de <Suspense> (Cache Components) y el
+// formulario streamea.
 
 import { Suspense } from "react";
 import type { Metadata } from "next";

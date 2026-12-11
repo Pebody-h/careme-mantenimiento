@@ -16,7 +16,7 @@ import {
 import { manejarRespuesta, respuestaError } from "@/lib/http";
 import { obtenerContextoAuth } from "@/lib/supabase/contexto-auth";
 
-// Validación de entrada (Zod): forma y tipos. Las reglas de negocio
+// Zod valida forma y tipos de la entrada; las reglas de negocio
 // (roles, transiciones) viven en el service.
 
 const esquemaRegistro = z.object({
@@ -32,7 +32,6 @@ const esquemaListado = z.object({
   estado: z.enum(ESTADOS_SOLICITUD).optional(),
 });
 
-/** Composición: service + repository sobre el cliente del usuario. */
 function crearServicio(cliente: SupabaseClient) {
   return crearServicioSolicitudes({
     repositorio: crearRepositorioSupabase(cliente),

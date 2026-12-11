@@ -1,9 +1,6 @@
-// Pantalla de inicio de sesión del residente.
-// - Credenciales incorrectas → mensaje claro.
-// - Administradores → sesión cerrada + aviso: esta app es SOLO
-//   para residentes (el admin gestiona desde la plataforma web).
-// - El ingreso se confirma con alIngresar() SOLO después de
-//   validar el rol (App.tsx mantiene el stack hasta entonces).
+// Inicio de sesión del residente: credenciales incorrectas y cuentas
+// sin rol residente (administradores) se rechazan con mensaje claro.
+// El ingreso se confirma con alIngresar() SOLO después de validar rol.
 
 import { useState } from "react";
 import {

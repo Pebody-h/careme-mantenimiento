@@ -1,10 +1,7 @@
-// App CareMe (residente).
-// - Sesión persistida en AsyncStorage → arranque directo sin login.
-// - React Navigation (native-stack): Login / MisSolicitudes / NuevaSolicitud.
-// - Flujo de entrada: la pantalla de login VERIFICA EL ROL antes de
-//   confirmar el ingreso (alIngresar). El evento SIGNED_IN no cambia el
-//   stack por sí solo — así el admin rechazado nunca ve la app y el
-//   mensaje de error no se pierde.
+// App CareMe (residente). Sesión persistida en AsyncStorage y stack:
+// Login / MisSolicitudes / NuevaSolicitud. El ingreso lo confirma el
+// login SOLO después de validar el rol (App ignora SIGNED_IN para que
+// el admin rechazado nunca vea la app).
 
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";

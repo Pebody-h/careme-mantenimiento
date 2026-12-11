@@ -1,10 +1,6 @@
-// Pantalla de registro de solicitud.
-// - Nombre y apartamento llegan PRECARGADOS del perfil (read-only):
-//   el backend los asigna igual desde la sesión, doble garantía.
-// - Tipo de servicio: lista desplegable (modal con las 4 opciones).
-// - Descripción multilínea obligatoria.
-// - Validación ANTES de enviar + alertas de éxito/error conectadas
-//   al endpoint POST /api/solicitudes.
+// Registro de solicitud: nombre y apartamento precargados del perfil,
+// tipo de servicio en lista desplegable, descripción obligatoria,
+// validación previa al envío y alertas de éxito/error (POST /api/solicitudes).
 
 import { useEffect, useState } from "react";
 import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -49,7 +45,7 @@ export function PantallaNuevaSolicitud({ navigation }: Props) {
   }, []);
 
   async function manejarEnvio() {
-    // Validación previa al envío (regla del enunciado).
+    // Validación previa al envío.
     if (!perfil) {
       Alert.alert("Perfil no disponible", "No fue posible cargar tu perfil.");
       return;
