@@ -1,0 +1,30 @@
+# ============================================================
+# CareMe — Prueba técnica Full Stack
+# Ignorado estricto: secretos, dependencias y artefactos de IA
+# ============================================================
+
+# --- Secretos: NUNCA commitear variables de entorno reales ---
+.env*
+!.env.example
+
+# --- Dependencias ---
+node_modules/
+
+# --- Artefactos de agentes de IA: fuera del repo entregable ---
+.opencode/
+.cursor/
+.claude/
+.windsurf/
+.aider*
+AGENTS.md
+AGENTS.local.md
+CLAUDE.md
+copilot-instructions.md
+.github/copilot-instructions.md
+
+# --- Sistema y editores ---
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
